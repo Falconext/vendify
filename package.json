@@ -1,0 +1,24 @@
+{
+  "name": "vendify",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Landing de reclutamiento de resellers de Vendify (marca blanca). React + Vite + Framer Motion.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "framer-motion": "^12.23.24",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.10"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

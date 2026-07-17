@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendify Partners — Gana con marca blanca</title>
+  <meta name="description" content="Revende la plataforma de tienda online y facturación electrónica de Vendify con tu propia marca y gana comisiones recurrentes." />
+  <link rel="icon" type="image/svg+xml" href="/svg/vendify.svg" />
+  <script>
+    // Aplica el tema guardado (o la preferencia del sistema) antes de pintar, para evitar parpadeo.
+    (function () {
+      try {
+        var q = new URLSearchParams(window.location.search).get('theme');
+        var t = (q === 'light' || q === 'dark') ? q : localStorage.getItem('vendify-theme');
+        if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
