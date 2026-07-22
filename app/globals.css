@@ -16,8 +16,9 @@
   --money-glow:rgba(52,211,153,.35);
   --radius:22px;
   --maxw:1180px;
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
-  --mono:"SF Mono","JetBrains Mono","Fira Code",ui-monospace,"Menlo","Consolas",monospace;
+  --sans:var(--font-inter),"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --display:var(--font-sora),"Sora","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --mono:var(--font-mono),"JetBrains Mono","SF Mono","Fira Code",ui-monospace,"Menlo","Consolas",monospace;
   /* superficies y utilidades (se re-tematizan en light) */
   --card-a:rgba(30,30,52,.7);
   --card-b:rgba(14,14,26,.7);
@@ -67,13 +68,15 @@
 :root[data-theme="light"] .blob{opacity:.2;filter:blur(100px)}
 
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
 body{
   background:var(--ground);
   color:var(--ink);
   font-family:var(--sans);
+  font-feature-settings:"cv11","ss01";
   line-height:1.55;
   -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
   overflow-x:hidden;
 }
 ::selection{background:var(--brand-deep);color:#fff}
@@ -111,7 +114,7 @@ section{position:relative}
   color:var(--brand);display:inline-flex;align-items:center;gap:9px}
 .eyebrow::before{content:"";width:22px;height:1px;background:var(--brand);display:inline-block}
 
-h1,h2,h3{letter-spacing:-.02em;text-wrap:balance;font-weight:800;line-height:1.04}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.025em;text-wrap:balance;font-weight:800;line-height:1.04}
 .sec-head{max-width:680px;margin:0 auto 54px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
 .sec-head h2{font-size:clamp(28px,4.4vw,46px)}
 .sec-head p{color:var(--ink-2);font-size:clamp(15px,1.7vw,18px);max-width:560px}
@@ -126,6 +129,13 @@ h1,h2,h3{letter-spacing:-.02em;text-wrap:balance;font-weight:800;line-height:1.0
 .theme-toggle{width:40px;height:40px;border-radius:11px;border:1px solid var(--hair-strong);
   display:grid;place-items:center;color:var(--ink-2);transition:border-color .2s,color .2s,transform .2s}
 .theme-toggle:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-2px)}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 4px;border-radius:11px;
+  border:1px solid var(--hair-strong);background:var(--input-bg-2)}
+.lang-toggle button{padding:6px 9px;border-radius:8px;font-family:var(--mono);font-size:12px;font-weight:600;
+  letter-spacing:.04em;color:var(--muted);transition:color .2s,background .2s}
+.lang-toggle button:hover{color:var(--ink)}
+.lang-toggle button.on{color:#fff;background:linear-gradient(135deg,var(--brand-deep),var(--brand))}
+.lang-sep{width:1px;height:16px;background:var(--hair-strong)}
 .nav-links a{font-size:14.5px;color:var(--ink-2);transition:color .2s}
 .nav-links a:hover{color:var(--ink)}
 .nav-links a.nav-cta,
@@ -201,6 +211,25 @@ h1,h2,h3{letter-spacing:-.02em;text-wrap:balance;font-weight:800;line-height:1.0
 .swatches button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;transition:transform .15s,border-color .2s}
 .swatches button:hover{transform:scale(1.15)}
 .swatches button[aria-pressed="true"]{border-color:var(--ink)}
+
+/* ============ PARTNER LOGO MARQUEE ============ */
+.brandstrip{padding:clamp(30px,5vw,52px) 24px 8px;text-align:center}
+.brandstrip-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.marquee{position:relative;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;gap:14px;width:max-content;animation:marquee 34s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.brand-chip{display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:14px;flex:none;
+  background:var(--panel);border:1px solid var(--hair)}
+.brand-badge{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  font-weight:800;color:#fff;font-size:15px;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.brand-meta{display:flex;flex-direction:column;text-align:left;line-height:1.25}
+.brand-name{font-weight:700;font-size:14.5px;letter-spacing:-.01em;white-space:nowrap}
+.brand-domain{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 7px))}}
+.marquee[data-reduce="true"] .marquee-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto}}
 
 /* ============ MÉTRICAS ============ */
 .metrics{padding:8px 0 4px}

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import {
   motion,
@@ -60,7 +62,7 @@ export function MaskLine({ children, delay = 0, className, onMount = false }) {
 }
 
 // ---- Contador animado (count-up al entrar en viewport) ----
-export function CountUp({ to, prefix = '', suffix = '', duration = 1.5, amount = 0.6 }) {
+export function CountUp({ to, prefix = '', suffix = '', duration = 1.5, amount = 0.6, locale = 'en-US' }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount });
   const reduce = useReducedMotion();
@@ -83,7 +85,7 @@ export function CountUp({ to, prefix = '', suffix = '', duration = 1.5, amount =
   return (
     <span ref={ref}>
       {prefix}
-      {Math.round(val).toLocaleString('es-PE')}
+      {Math.round(val).toLocaleString(locale)}
       {suffix}
     </span>
   );

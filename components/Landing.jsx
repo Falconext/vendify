@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import {
   motion,
@@ -8,11 +10,15 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { Reveal, MaskLine, CountUp, Magnetic, useAnimatedNumber, EASE, stagger, fadeUp } from './motion.jsx';
-import { Icon, RUBROS, PLANS, METRICS, FEATURES, STEPS, BENEFITS, TESTIMONIALS, FAQS } from './content.jsx';
+import {
+  Icon, RUBROS, PLANS, METRICS, BRANDS,
+  FEATURE_ICONS, STEP_ICONS, BENEFIT_ICONS,
+} from './content.jsx';
+import { useLang, LanguageProvider } from './i18n.jsx';
 
 const LOGO = '/svg/vendify.svg';
 
-/* ============ FONDO ATMOSFÉRICO ============ */
+/* ============ ATMOSPHERIC BACKGROUND ============ */
 function Background() {
   const reduce = useReducedMotion();
   const drift = (a, b) =>
@@ -26,7 +32,7 @@ function Background() {
   );
 }
 
-/* ============ GLOW QUE SIGUE AL CURSOR (héroe) ============ */
+/* ============ CURSOR GLOW (hero) ============ */
 function CursorGlow() {
   const reduce = useReducedMotion();
   const x = useMotionValue(-500);
@@ -57,7 +63,7 @@ function CursorGlow() {
   return <motion.div id="cursor-glow" aria-hidden="true" style={{ x: sx, y: sy, opacity }} transition={{ opacity: { duration: 0.4 } }} />;
 }
 
-/* ============ TOGGLE DE TEMA ============ */
+/* ============ THEME TOGGLE ============ */
 function ThemeToggle() {
   const [theme, setTheme] = useState(() =>
     (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme')) || 'dark');
@@ -70,16 +76,43 @@ function ThemeToggle() {
       type="button"
       className="theme-toggle"
       onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-      aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
     >
       <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
     </button>
   );
 }
 
+/* ============ LANGUAGE TOGGLE ============ */
+function LangToggle() {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div className="lang-toggle" role="group" aria-label={t.lang.label}>
+      <button
+        type="button"
+        className={lang === 'en' ? 'on' : ''}
+        aria-pressed={lang === 'en'}
+        onClick={() => setLang('en')}
+      >
+        {t.lang.en}
+      </button>
+      <span className="lang-sep" aria-hidden="true" />
+      <button
+        type="button"
+        className={lang === 'es' ? 'on' : ''}
+        aria-pressed={lang === 'es'}
+        onClick={() => setLang('es')}
+      >
+        {t.lang.es}
+      </button>
+    </div>
+  );
+}
+
 /* ============ NAVBAR ============ */
 function Nav() {
+  const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -89,10 +122,10 @@ function Nav() {
   }, []);
 
   const links = [
-    ['Marca blanca', '#marca-blanca'],
-    ['Cómo funciona', '#como'],
-    ['Ganancias', '#ganancias'],
-    ['Preguntas', '#faq'],
+    [t.nav.whitelabel, '#white-label'],
+    [t.nav.how, '#how'],
+    [t.nav.earnings, '#earnings'],
+    [t.nav.faq, '#faq'],
   ];
 
   return (
@@ -103,7 +136,7 @@ function Nav() {
       transition={{ duration: 0.7, ease: EASE }}
     >
       <div className="wrap nav-in">
-        <a className="brand" href="#top" aria-label="Vendify inicio">
+        <a className="brand" href="#top" aria-label={t.nav.home}>
           <img className="logo-mark" src={LOGO} alt="Vendify" />
           Vendify
         </a>
@@ -111,63 +144,67 @@ function Nav() {
           {links.map(([label, href]) => (
             <a key={href} className="hide-sm" href={href}>{label}</a>
           ))}
+          <LangToggle />
           <ThemeToggle />
-          <Magnetic href="#partner" className="nav-cta" strength={0.35}>Quiero ser Partner</Magnetic>
+          <Magnetic href="#partner" className="nav-cta" strength={0.35}>{t.nav.cta}</Magnetic>
         </nav>
       </div>
     </motion.header>
   );
 }
 
-/* ============ SHOWCASE DEL HÉROE (screenshot real del POS, fijo) ============ */
+/* ============ HERO SHOWCASE (real POS screenshot) ============ */
 function WhiteLabelCard() {
+  const { t } = useLang();
   return (
     <div className="showcase-wrap">
       <div className="showcase">
-        <span className="wl-tag">Vista de tu cliente</span>
+        <span className="wl-tag">{t.showcase.tag}</span>
         <div className="browser">
           <div className="browser-bar">
             <span className="dot r" />
             <span className="dot y" />
             <span className="dot g" />
-            <div className="url">app.losandespos.pe</div>
+            <div className="url">{t.showcase.url}</div>
           </div>
-          <img src="/hero-pos.png" alt="Panel administrativo POS con la marca del reseller (Los Andes POS)" loading="eager" />
+          <img src="/hero-pos.png" alt={t.showcase.imgAlt} loading="eager" />
         </div>
       </div>
-      <p className="wl-caption">Mismo motor Vendify, <b>marca 100% tuya.</b> Tu cliente ve su marca, nunca la nuestra.</p>
+      <p className="wl-caption">
+        {t.showcase.capPre} <b>{t.showcase.capStrong}</b> {t.showcase.capPost}
+      </p>
     </div>
   );
 }
 
 /* ============ HERO ============ */
 function Hero() {
+  const { t } = useLang();
   return (
     <section className="hero">
       <div className="wrap hero-center">
         <div className="hero-copy">
           <motion.span className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
-            Programa de Partners · Vendify
+            {t.hero.eyebrow}
           </motion.span>
           <h1>
-            <MaskLine onMount delay={0.16}>Tu marca al frente.</MaskLine>
-            <MaskLine onMount delay={0.28}><span className="grad">Ingresos que se repiten</span> cada mes.</MaskLine>
+            <MaskLine onMount delay={0.16}>{t.hero.line1}</MaskLine>
+            <MaskLine onMount delay={0.28}><span className="grad">{t.hero.line2grad}</span>{t.hero.line2rest}</MaskLine>
           </h1>
           <motion.p className="lede" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.55, ease: EASE }}>
-            Revende la plataforma de tienda online y facturación electrónica de Vendify como si fuera tuya.
-            Tú pones la marca y los clientes; nosotros ponemos la tecnología. Y te llevas una <b>ganancia recurrente</b> por cada negocio que activas.
+            {t.hero.lede}<b>{t.hero.ledeStrong}</b>{t.hero.ledeEnd}
           </motion.p>
           <motion.div className="hero-ctas" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.68, ease: EASE }}>
             <Magnetic href="#partner" className="btn btn-primary">
-              Empieza a ganar <Icon name="arrowRight" size={17} />
+              {t.hero.ctaPrimary} <Icon name="arrowRight" size={17} />
             </Magnetic>
-            <Magnetic href="#como" className="btn btn-ghost" strength={0.2}>Ver cómo funciona</Magnetic>
+            <Magnetic href="#how" className="btn btn-ghost" strength={0.2}>{t.hero.ctaSecondary}</Magnetic>
           </motion.div>
           <motion.div className="proof" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 0.85 }}>
             <div className="avatars" aria-hidden="true">
               {['M', 'J', 'R', '+'].map((a) => <span key={a}>{a}</span>)}
             </div>
-            <span><b>+320</b> negocios ya facturan con marca blanca de Vendify</span>
+            <span><b>+320</b> {t.hero.proof}</span>
           </motion.div>
         </div>
 
@@ -179,15 +216,42 @@ function Hero() {
   );
 }
 
-/* ============ MÉTRICAS ============ */
+/* ============ PARTNER LOGO MARQUEE ============ */
+function BrandStrip() {
+  const { t } = useLang();
+  const reduce = useReducedMotion();
+  const row = [...BRANDS, ...BRANDS];
+  return (
+    <section className="brandstrip wrap" aria-label={t.brands.title}>
+      <p className="brandstrip-title">{t.brands.title}</p>
+      <div className="marquee" data-reduce={reduce ? 'true' : 'false'}>
+        <div className="marquee-track">
+          {row.map((b, i) => (
+            <div className="brand-chip" key={`${b.name}-${i}`} aria-hidden={i >= BRANDS.length}>
+              <span className="brand-badge" style={{ background: `linear-gradient(135deg, ${b.c1}, ${b.c2})` }}>{b.letter}</span>
+              <span className="brand-meta">
+                <span className="brand-name">{b.name}</span>
+                <span className="brand-domain">{b.domain}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============ METRICS ============ */
 function Metrics() {
+  const { t } = useLang();
+  const locale = t.meta.locale;
   return (
     <section className="metrics wrap">
       <motion.div className="metrics-grid" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }}>
         {METRICS.map((m) => (
-          <motion.div className="metric" key={m.label} variants={fadeUp}>
-            <span className="n"><CountUp to={m.to} prefix={m.prefix || ''} suffix={m.suffix || ''} /></span>
-            <span className="l">{m.label}</span>
+          <motion.div className="metric" key={m.key} variants={fadeUp}>
+            <span className="n"><CountUp to={m.to} prefix={m.prefix || ''} suffix={m.suffix || ''} locale={locale} /></span>
+            <span className="l">{t.metrics[m.key]}</span>
           </motion.div>
         ))}
       </motion.div>
@@ -195,26 +259,26 @@ function Metrics() {
   );
 }
 
-/* ============ MARCA BLANCA ============ */
+/* ============ WHITE-LABEL EXPLAINER ============ */
 function WhiteLabelExplain() {
+  const { t } = useLang();
   return (
-    <section className="band" id="marca-blanca">
+    <section className="band" id="white-label">
       <div className="wrap wl-explain">
         <Reveal>
-          <span className="eyebrow">Qué es la marca blanca</span>
-          <h2 style={{ fontSize: 'clamp(28px,4.4vw,46px)', marginTop: 18 }}>Tu marca al frente.<br />Vendify, invisible.</h2>
+          <span className="eyebrow">{t.wl.eyebrow}</span>
+          <h2 style={{ fontSize: 'clamp(28px,4.4vw,46px)', marginTop: 18 }}>{t.wl.h2a}<br />{t.wl.h2b}</h2>
           <p style={{ color: 'var(--ink-2)', marginTop: 16, maxWidth: 460, fontSize: 17 }}>
-            Marca blanca (white-label) significa que vendes nuestra plataforma con tu identidad.
-            Tu logo, tus colores, tu dominio y tu propio panel para administrar a tus clientes. Nosotros nunca aparecemos.
+            {t.wl.p1}
           </p>
           <p style={{ color: 'var(--muted)', marginTop: 12, maxWidth: 460, fontSize: 14.5 }}>
-            La marca blanca cuesta <b style={{ color: 'var(--ink-2)' }}>S/100 al mes</b>. ¿Prefieres no usarla?
-            También puedes revender <b style={{ color: 'var(--ink-2)' }}>sin marca blanca, sin costo</b>, con la marca Vendify.
+            {t.wl.p2pre}<b style={{ color: 'var(--ink-2)' }}>{t.wl.p2fee}</b>{t.wl.p2mid}
+            <b style={{ color: 'var(--ink-2)' }}>{t.wl.p2strong}</b>{t.wl.p2end}
           </p>
           <motion.div className="feat-list" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-            {FEATURES.map((f) => (
+            {t.wl.features.map((f, i) => (
               <motion.div className="feat" key={f.title} variants={fadeUp} whileHover={{ x: 4 }}>
-                <div className="ic"><Icon name={f.icon} size={20} /></div>
+                <div className="ic"><Icon name={FEATURE_ICONS[i]} size={20} /></div>
                 <div><h4>{f.title}</h4><p>{f.desc}</p></div>
               </motion.div>
             ))}
@@ -224,13 +288,13 @@ function WhiteLabelExplain() {
         <Reveal delay={0.1} aria-hidden="true">
           <div className="layers-box">
             <motion.div className="layer layer-top" whileInView={{ scale: [0.97, 1] }} viewport={{ once: true }} transition={{ duration: 0.6, ease: EASE }}>
-              <div className="layer-k">CAPA 1 — TUYA</div>
-              <div className="layer-t">Tu marca · Tu dominio · Tus clientes</div>
+              <div className="layer-k">{t.wl.layerTopKicker}</div>
+              <div className="layer-t">{t.wl.layerTopText}</div>
             </motion.div>
             <div className="layer-arrow"><Icon name="arrowDown" size={20} /></div>
             <div className="layer layer-bottom">
-              <div className="layer-k">CAPA 2 — NUESTRA (INVISIBLE)</div>
-              <div className="layer-t muted">Motor Vendify · Facturación SUNAT · Tienda · Servidores · Actualizaciones</div>
+              <div className="layer-k">{t.wl.layerBottomKicker}</div>
+              <div className="layer-t muted">{t.wl.layerBottomText}</div>
             </div>
           </div>
         </Reveal>
@@ -239,21 +303,23 @@ function WhiteLabelExplain() {
   );
 }
 
-/* ============ PARA TODOS LOS RUBROS ============ */
+/* ============ INDUSTRIES ============ */
 function Rubros() {
-  const [active, setActive] = useState(1); // Ferretería (imagen real) por defecto
+  const { t } = useLang();
+  const [active, setActive] = useState(1); // real screenshot by default
   const r = RUBROS[active];
+  const name = t.rubros.names[r.key];
   return (
-    <section className="band" id="rubros">
+    <section className="band" id="industries">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Para todo tipo de negocio</span>
-          <h2>Un sistema que se adapta a tu rubro</h2>
-          <p>Ropa, ferretería, minimarket, restaurante, farmacia y más. El diseño y las funciones se ajustan a cada negocio — y todo con tu marca.</p>
+          <span className="eyebrow">{t.rubros.eyebrow}</span>
+          <h2>{t.rubros.h2}</h2>
+          <p>{t.rubros.p}</p>
         </Reveal>
 
         <Reveal className="rubros">
-          <div className="rubro-tabs" role="tablist" aria-label="Rubros">
+          <div className="rubro-tabs" role="tablist" aria-label={t.rubros.eyebrow}>
             {RUBROS.map((rubro, i) => (
               <button
                 key={rubro.key}
@@ -263,7 +329,7 @@ function Rubros() {
                 className={`rubro-tab${i === active ? ' on' : ''}`}
                 onClick={() => setActive(i)}
               >
-                <Icon name={rubro.icon} size={18} /> {rubro.name}
+                <Icon name={rubro.icon} size={18} /> {t.rubros.names[rubro.key]}
               </button>
             ))}
           </div>
@@ -282,15 +348,15 @@ function Rubros() {
                     <span className="dot r" />
                     <span className="dot y" />
                     <span className="dot g" />
-                    <div className="url">app.tu-marca.pe · {r.name}</div>
+                    <div className="url">{t.rubros.urlSuffix} · {name}</div>
                   </div>
                   {r.ready ? (
-                    <img src={r.img} alt={`Panel para ${r.name} con tu marca`} loading="lazy" />
+                    <img src={r.img} alt={t.rubros.imgAlt(name)} loading="lazy" />
                   ) : (
                     <div className="rubro-ph">
                       <div className="rubro-ph-ic"><Icon name={r.icon} size={30} /></div>
-                      <b>{r.name}</b>
-                      <span>Vista de ejemplo — próximamente</span>
+                      <b>{name}</b>
+                      <span>{t.rubros.soon}</span>
                     </div>
                   )}
                 </div>
@@ -303,22 +369,23 @@ function Rubros() {
   );
 }
 
-/* ============ CÓMO FUNCIONA ============ */
+/* ============ HOW IT WORKS ============ */
 function HowItWorks() {
+  const { t } = useLang();
   return (
-    <section className="band" id="como">
+    <section className="band" id="how">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Cómo funciona</span>
-          <h2>De tu cartera a ingresos recurrentes en 4 pasos</h2>
-          <p>Sin desarrollo, sin servidores, sin complicaciones. Tú vendes, nosotros operamos.</p>
+          <span className="eyebrow">{t.how.eyebrow}</span>
+          <h2>{t.how.h2}</h2>
+          <p>{t.how.p}</p>
         </Reveal>
         <motion.div className="steps" variants={stagger(0.12)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }}>
-          {STEPS.map((s, i) => (
+          {t.how.steps.map((s, i) => (
             <motion.div className="step" key={s.title} variants={fadeUp} whileHover={{ y: -6 }}>
-              {i < STEPS.length - 1 && <span className="thread" />}
+              {i < t.how.steps.length - 1 && <span className="thread" />}
               <div className="num">{String(i + 1).padStart(2, '0')}</div>
-              <div className="ic"><Icon name={s.icon} /></div>
+              <div className="ic"><Icon name={STEP_ICONS[i]} /></div>
               <h4>{s.title}</h4>
               <p>{s.desc}</p>
             </motion.div>
@@ -329,8 +396,8 @@ function HowItWorks() {
   );
 }
 
-/* ============ BENEFICIOS ============ */
-function BenefitCard({ b }) {
+/* ============ BENEFITS ============ */
+function BenefitCard({ b, icon }) {
   const ref = useRef(null);
   function onMove(e) {
     const el = ref.current;
@@ -341,7 +408,7 @@ function BenefitCard({ b }) {
   }
   return (
     <motion.div className="bcard" ref={ref} variants={fadeUp} whileHover={{ y: -6 }} onPointerMove={onMove}>
-      <div className="ic"><Icon name={b.icon} /></div>
+      <div className="ic"><Icon name={icon} /></div>
       <h4>{b.title}</h4>
       <p>{b.desc}</p>
     </motion.div>
@@ -349,42 +416,41 @@ function BenefitCard({ b }) {
 }
 
 function Benefits() {
+  const { t } = useLang();
   return (
     <section className="band">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Beneficios del programa</span>
-          <h2>Todo listo para que solo te ocupes de vender</h2>
+          <span className="eyebrow">{t.benefits.eyebrow}</span>
+          <h2>{t.benefits.h2}</h2>
         </Reveal>
         <motion.div className="benefits" variants={stagger(0.08)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
-          {BENEFITS.map((b) => <BenefitCard key={b.title} b={b} />)}
+          {t.benefits.items.map((b, i) => <BenefitCard key={b.title} b={b} icon={BENEFIT_ICONS[i]} />)}
         </motion.div>
       </div>
     </section>
   );
 }
 
-/* ============ SIMULADOR (por plan, con descuento por volumen) ============ */
-const fmt = (n) => Math.round(n).toLocaleString('es-PE');
-
-// Costo partner vigente según nº de clientes (tier de volumen más alto alcanzado).
+/* ============ EARNINGS SIMULATOR (per plan, volume discount) ============ */
+// Current partner cost given the highest volume tier reached.
 function costFor(plan, clients) {
   let tier = plan.tiers[0];
   for (const t of plan.tiers) if (clients >= t.min) tier = t;
   return tier.cost;
 }
-// Etiqueta de rango de un tier: "1–5", "6–15", "31+".
+// Tier range label: "1–5", "6–15", "31+".
 function tierLabel(tiers, i) {
   const min = tiers[i].min;
   const next = tiers[i + 1];
   return next ? `${min}–${next.min - 1}` : `${min}+`;
 }
 
-function Stepper({ value, onChange, min = 0, max = 999 }) {
+function Stepper({ value, onChange, min = 0, max = 999, addLabel, removeLabel, fieldLabel }) {
   const clamp = (n) => Math.max(min, Math.min(max, n));
   return (
     <div className="stepper">
-      <button type="button" aria-label="Quitar cliente" onClick={() => onChange(clamp(value - 1))}>−</button>
+      <button type="button" aria-label={removeLabel} onClick={() => onChange(clamp(value - 1))}>−</button>
       <input
         className="stepper-num"
         type="number"
@@ -394,42 +460,44 @@ function Stepper({ value, onChange, min = 0, max = 999 }) {
         value={value}
         onChange={(e) => { const raw = e.target.value; onChange(raw === '' ? 0 : clamp(Number(raw) || 0)); }}
         onFocus={(e) => e.target.select()}
-        aria-label="Número de clientes en este plan"
+        aria-label={fieldLabel}
       />
-      <button type="button" aria-label="Agregar cliente" onClick={() => onChange(clamp(value + 1))}>+</button>
+      <button type="button" aria-label={addLabel} onClick={() => onChange(clamp(value + 1))}>+</button>
     </div>
   );
 }
 
-function PlanRow({ plan, row, onChange }) {
+function PlanRow({ plan, row, onChange, t, money }) {
+  const s = t.sim;
   const cost = costFor(plan, row.clients);
   const margin = Math.max(0, row.price - cost);
   const earn = useAnimatedNumber(margin * row.clients);
   const negative = row.price > 0 && row.price - cost <= 0;
+  const pl = s.plans[plan.key];
   return (
     <motion.div className="plan-card" variants={fadeUp}>
       <div className="plan-head">
-        <b>{plan.name}</b>
-        <span className="plan-desc">{plan.desc}</span>
+        <b>{pl.name}</b>
+        <span className="plan-desc">{pl.desc}</span>
       </div>
 
       <div className="plan-field">
-        <label>Costo partner por volumen</label>
+        <label>{s.volumeLabel}</label>
         <div className="tiers">
-          {plan.tiers.map((t, i) => (
-            <div key={t.min} className={`tier${t.cost === cost ? ' on' : ''}`}>
+          {plan.tiers.map((tier, i) => (
+            <div key={tier.min} className={`tier${tier.cost === cost ? ' on' : ''}`}>
               <span className="tr">{tierLabel(plan.tiers, i)}</span>
-              <span className="tc">S/ {t.cost}</span>
+              <span className="tc">{money(tier.cost)}</span>
             </div>
           ))}
         </div>
-        <div className="plan-costnow">Con <b>{row.clients}</b> clientes te cuesta <b>S/ {cost}</b> c/u</div>
+        <div className="plan-costnow">{s.costNowPre}<b>{row.clients}</b>{s.costNowMid}<b>{money(cost)}</b>{s.costNowEnd}</div>
       </div>
 
       <div className="plan-field">
-        <label htmlFor={`price-${plan.key}`}>Tu precio de venta</label>
+        <label htmlFor={`price-${plan.key}`}>{s.yourPrice}</label>
         <div className="price-input">
-          <span className="cur">S/</span>
+          <span className="cur">{t.meta.cur}</span>
           <input
             id={`price-${plan.key}`}
             type="number"
@@ -438,35 +506,46 @@ function PlanRow({ plan, row, onChange }) {
             value={row.price}
             onChange={(e) => onChange({ price: Math.max(0, Number(e.target.value) || 0) })}
           />
-          <span className="per">/mes</span>
+          <span className="per">{t.meta.perMonth}</span>
         </div>
         {plan.market ? (
           <div className="plan-ref">
-            <Icon name="tag" size={12} /> Otras empresas lo venden a <b>S/ {plan.market}/mes</b>
+            <Icon name="tag" size={12} /> {s.marketPre}<b>{money(plan.market)}{s.marketPost}</b>
           </div>
         ) : null}
       </div>
 
       <div className={`plan-margin${negative ? ' neg' : ''}`}>
-        {negative ? 'Sube tu precio: margen ' : 'Margen '}
-        <b>S/ {margin}</b> por cliente
+        {negative ? s.marginNeg : s.margin}
+        <b>{money(margin)}</b>{s.marginPer}
       </div>
 
       <div className="plan-field">
-        <label>Clientes en este plan</label>
-        <Stepper value={row.clients} onChange={(v) => onChange({ clients: v })} />
+        <label>{s.clientsLabel}</label>
+        <Stepper
+          value={row.clients}
+          onChange={(v) => onChange({ clients: v })}
+          addLabel={s.clientsLabel}
+          removeLabel={s.clientsLabel}
+          fieldLabel={`${pl.name} — ${s.clientsLabel}`}
+        />
       </div>
 
       <div className="plan-earn">
-        Ganas <b>S/ {fmt(earn)}</b><small>/mes</small>
+        {s.earnPre}<b>{money(earn)}</b><small>{t.meta.perMonth}</small>
       </div>
     </motion.div>
   );
 }
 
-const WHITE_LABEL_FEE = 100; // S/ mensuales por usar marca blanca
+const WHITE_LABEL_FEE = 49; // USD/month for using white-label
 
 function Simulator() {
+  const { t } = useLang();
+  const s = t.sim;
+  const fmt = (n) => Math.round(n).toLocaleString(t.meta.locale);
+  const money = (n) => `${t.meta.cur}${fmt(n)}`;
+
   const [rows, setRows] = useState(PLANS.map((p) => ({ price: p.price, clients: p.defaultClients })));
   const [whiteLabel, setWhiteLabel] = useState(true);
   const update = (i) => (patch) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
@@ -474,77 +553,78 @@ function Simulator() {
   const gross = PLANS.reduce((sum, p, i) => sum + Math.max(0, rows[i].price - costFor(p, rows[i].clients)) * rows[i].clients, 0);
   const fee = whiteLabel ? WHITE_LABEL_FEE : 0;
   const net = gross - fee;
-  const totalClients = rows.reduce((s, r) => s + r.clients, 0);
+  const totalClients = rows.reduce((acc, r) => acc + r.clients, 0);
   const nAnim = useAnimatedNumber(net);
   const yAnim = useAnimatedNumber(net * 12);
 
   return (
-    <section className="band" id="ganancias">
+    <section className="band" id="earnings">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">¿Cuánto puedes ganar?</span>
-          <h2>Tu ganancia = tu precio − el costo del plan</h2>
-          <p>Cada plan tiene un <b>costo partner</b>. Tú le pones el precio que quieras y te quedas con el margen &mdash; por cada cliente y <b>todos los meses</b>. Ajústalo en vivo:</p>
+          <span className="eyebrow">{s.eyebrow}</span>
+          <h2>{s.h2}</h2>
+          <p>{s.p1}<b>{s.pStrong1}</b>{s.p2}<b>{s.pStrong2}</b>{s.p3}</p>
         </Reveal>
 
         <Reveal className="sim">
-          <div className="mode-toggle" role="group" aria-label="Modalidad de reventa">
-            <button type="button" className={whiteLabel ? 'on' : ''} onClick={() => setWhiteLabel(true)}>
-              Con marca blanca <small>tu marca · +S/{WHITE_LABEL_FEE}/mes</small>
+          <div className="mode-toggle" role="group" aria-label={s.modeLabel}>
+            <button type="button" className={whiteLabel ? 'on' : ''} aria-pressed={whiteLabel} onClick={() => setWhiteLabel(true)}>
+              {s.modeOnA} <small>{s.modeOnB}</small>
             </button>
-            <button type="button" className={!whiteLabel ? 'on' : ''} onClick={() => setWhiteLabel(false)}>
-              Sin marca blanca <small>marca Vendify · gratis</small>
+            <button type="button" className={!whiteLabel ? 'on' : ''} aria-pressed={!whiteLabel} onClick={() => setWhiteLabel(false)}>
+              {s.modeOffA} <small>{s.modeOffB}</small>
             </button>
           </div>
 
           <motion.div className="sim-plans" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
             {PLANS.map((p, i) => (
-              <PlanRow key={p.key} plan={p} row={rows[i]} onChange={update(i)} />
+              <PlanRow key={p.key} plan={p} row={rows[i]} onChange={update(i)} t={t} money={money} />
             ))}
           </motion.div>
 
           <div className="sim-total">
             <div className="sim-total-fig">
-              <div className="cap">Tu ganancia recurrente</div>
-              <div className="sim-money">S/ {fmt(nAnim)}<small>/mes</small></div>
-              <div className="sim-year">≈ <b>S/ {fmt(yAnim)}</b> al año, y creciendo</div>
+              <div className="cap">{s.totalCap}</div>
+              <div className="sim-money">{money(nAnim)}<small>{t.meta.perMonth}</small></div>
+              <div className="sim-year">{s.yearPre}<b>{money(yAnim)}</b>{s.yearPost}</div>
               {whiteLabel && (
-                <div className="sim-breakdown">Margen S/ {fmt(gross)} − marca blanca S/ {WHITE_LABEL_FEE}/mes</div>
+                <div className="sim-breakdown">{s.breakdown(money(gross), money(WHITE_LABEL_FEE))}</div>
               )}
             </div>
             <div className="sim-explain">
-              <p>Compras cada plan al <b>precio partner</b> y lo revendes al precio que <b>tú decides</b>. Tu ganancia es el <b>margen</b> (tu precio − costo) por cada cliente, y se repite cada mes. Y mientras <b>más clientes</b> tengas, <b>menos te cuesta</b> cada plan — tu margen crece solo.</p>
-              <p>La <b>marca blanca</b> (tu logo, tus colores, tu dominio) cuesta <b>S/{WHITE_LABEL_FEE}/mes</b> fijos. Si prefieres, también puedes revender <b>sin marca blanca sin costo</b> — con la marca Vendify.</p>
+              <p>{s.explain1pre}<b>{s.explain1a}</b>{s.explain1mid}<b>{s.explain1b}</b>{s.explain1end}</p>
+              <p>{s.explain2pre}<b>{s.explain2fee}</b>{s.explain2end}</p>
               <p className="sim-live">
-                Ahora mismo: <b>{totalClients} clientes</b> en {PLANS.length} planes {whiteLabel ? 'con' : 'sin'} marca blanca → <b>S/ {fmt(net)}/mes</b>
+                {s.livePre}<b>{s.liveClients(totalClients)}</b>{s.liveMid(PLANS.length, whiteLabel)}<b>{money(net)}{t.meta.perMonth}</b>
               </p>
             </div>
           </div>
 
-          <p className="sim-note">* Costos y precios son placeholders editables. Ajústalos a los planes y precios reales de tu operación.</p>
+          <p className="sim-note">{s.note}</p>
         </Reveal>
       </div>
     </section>
   );
 }
 
-/* ============ TESTIMONIOS ============ */
+/* ============ TESTIMONIALS ============ */
 function Testimonials() {
+  const { t } = useLang();
   return (
     <section className="band">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Partners como tú</span>
-          <h2>Ya están ganando con su propia marca</h2>
+          <span className="eyebrow">{t.testimonials.eyebrow}</span>
+          <h2>{t.testimonials.h2}</h2>
         </Reveal>
         <motion.div className="tgrid" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
-          {TESTIMONIALS.map((t) => (
-            <motion.div className="tcard" key={t.name} variants={fadeUp} whileHover={{ y: -5 }}>
-              <div className="stars" aria-label="5 de 5">★★★★★</div>
-              <p>&ldquo;{t.quote}&rdquo;</p>
+          {t.testimonials.items.map((item) => (
+            <motion.div className="tcard" key={item.name} variants={fadeUp} whileHover={{ y: -5 }}>
+              <div className="stars" aria-label="5 / 5">★★★★★</div>
+              <p>&ldquo;{item.quote}&rdquo;</p>
               <div className="who">
-                <span className="av">{t.initials}</span>
-                <span><span className="nm">{t.name}</span><span className="rl">{t.role}</span></span>
+                <span className="av">{item.initials}</span>
+                <span><span className="nm">{item.name}</span><span className="rl">{item.role}</span></span>
               </div>
             </motion.div>
           ))}
@@ -556,16 +636,17 @@ function Testimonials() {
 
 /* ============ FAQ ============ */
 function Faq() {
+  const { t } = useLang();
   const [open, setOpen] = useState(0);
   return (
     <section className="band" id="faq">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Preguntas frecuentes</span>
-          <h2>Lo que todo partner quiere saber</h2>
+          <span className="eyebrow">{t.faq.eyebrow}</span>
+          <h2>{t.faq.h2}</h2>
         </Reveal>
         <Reveal className="faq">
-          {FAQS.map((f, i) => {
+          {t.faq.items.map((f, i) => {
             const isOpen = open === i;
             return (
               <div className={`qa${isOpen ? ' open' : ''}`} key={f.q}>
@@ -596,17 +677,19 @@ function Faq() {
   );
 }
 
-/* ============ CTA FINAL ============ */
+/* ============ FINAL CTA ============ */
 function Cta() {
+  const { t } = useLang();
+  const c = t.cta;
   const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({ pn: '', pe: '', pw: '', pc: '1-5' });
+  const [form, setForm] = useState({ pn: '', pe: '', pw: '', pc: c.options[0] });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   function onSubmit(e) {
     e.preventDefault();
     if (!form.pn.trim() || !form.pe.trim()) return;
     setSent(true);
-    // TODO: conectar a tu backend / WhatsApp para recibir la postulación.
+    // TODO: wire up to your backend / CRM to receive the application.
   }
 
   return (
@@ -615,34 +698,31 @@ function Cta() {
         <Reveal className="cta" y={40}>
           <div className="cta-in">
             <div>
-              <h2>Convierte tu cartera de clientes en ingresos recurrentes</h2>
-              <p>Postula al programa de partners de Vendify. Te contactamos, activamos tu marca y empiezas a ganar. Sin riesgo, sin inversión.</p>
+              <h2>{c.h2}</h2>
+              <p>{c.p}</p>
             </div>
             <form className="cta-form" onSubmit={onSubmit} noValidate>
               <AnimatePresence mode="wait">
                 {sent ? (
                   <motion.div key="ok" className="cta-ok show" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }}>
-                    <div className="big">¡Postulación recibida! 🎉</div>
-                    Te contactaremos por WhatsApp en menos de 24 horas.
+                    <div className="big">{c.okBig}</div>
+                    {c.okSub}
                   </motion.div>
                 ) : (
                   <motion.div key="form" exit={{ opacity: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <div className="fld"><label htmlFor="pn">Nombre completo</label><input id="pn" type="text" required placeholder="Tu nombre" value={form.pn} onChange={set('pn')} /></div>
+                    <div className="fld"><label htmlFor="pn">{c.name}</label><input id="pn" type="text" required placeholder={c.namePh} value={form.pn} onChange={set('pn')} /></div>
                     <div className="two">
-                      <div className="fld"><label htmlFor="pe">Email</label><input id="pe" type="email" required placeholder="tu@email.pe" value={form.pe} onChange={set('pe')} /></div>
-                      <div className="fld"><label htmlFor="pw">WhatsApp</label><input id="pw" type="tel" placeholder="+51 9..." value={form.pw} onChange={set('pw')} /></div>
+                      <div className="fld"><label htmlFor="pe">{c.email}</label><input id="pe" type="email" required placeholder={c.emailPh} value={form.pe} onChange={set('pe')} /></div>
+                      <div className="fld"><label htmlFor="pw">{c.phone}</label><input id="pw" type="tel" placeholder={c.phonePh} value={form.pw} onChange={set('pw')} /></div>
                     </div>
                     <div className="fld">
-                      <label htmlFor="pc">¿Cuántos clientes tienes?</label>
+                      <label htmlFor="pc">{c.clients}</label>
                       <select id="pc" value={form.pc} onChange={set('pc')}>
-                        <option value="1-5">1 a 5</option>
-                        <option value="6-20">6 a 20</option>
-                        <option value="21-50">21 a 50</option>
-                        <option value="50+">Más de 50</option>
+                        {c.options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                       </select>
                     </div>
                     <motion.button className="cta-submit" type="submit" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                      Quiero ser Partner
+                      {c.submit}
                     </motion.button>
                   </motion.div>
                 )}
@@ -657,10 +737,12 @@ function Cta() {
 
 /* ============ FOOTER ============ */
 function Footer() {
+  const { t } = useLang();
+  const f = t.footer;
   const cols = [
-    ['Programa', [['Marca blanca', '#marca-blanca'], ['Cómo funciona', '#como'], ['Ganancias', '#ganancias'], ['Postular', '#partner']]],
-    ['Plataforma', [['Tienda online', '#'], ['Facturación SUNAT', '#'], ['Inventario', '#'], ['Reportes', '#']]],
-    ['Contacto', [['hola@vendify.pe', 'mailto:hola@vendify.pe'], ['vendify.pe', 'https://vendify.pe'], ['app.vendify.pe', 'https://app.vendify.pe']]],
+    [f.program, f.programLinks],
+    [f.platform, f.platformLinks],
+    [f.contact, f.contactLinks],
   ];
   return (
     <footer>
@@ -670,7 +752,7 @@ function Footer() {
             <img className="logo-mark" src={LOGO} alt="Vendify" />
             Vendify
           </a>
-          <p>La plataforma de tienda online y facturación electrónica para pymes, ahora con tu marca.</p>
+          <p>{f.tagline}</p>
         </div>
         <div className="foot-links">
           {cols.map(([title, items]) => (
@@ -682,39 +764,42 @@ function Footer() {
         </div>
       </div>
       <div className="foot-bottom">
-        <span>© {new Date().getFullYear()} Vendify. Todos los derechos reservados.</span>
-        <span className="foot-note">Tienda online · Facturación electrónica SUNAT · Con tu marca</span>
+        <span>© {new Date().getFullYear()} Vendify. {f.rights}</span>
+        <span className="foot-note">{f.note}</span>
       </div>
     </footer>
   );
 }
 
 /* ============ APP ============ */
-export default function App() {
+export default function Landing() {
   return (
-    <MotionConfig reducedMotion="user">
-      <Background />
-      <CursorGlow />
-      <Nav />
-      <span id="top" />
-      <Hero />
-      <Metrics />
-      <div className="divider" style={{ marginTop: 'clamp(70px,10vw,120px)' }} />
-      <WhiteLabelExplain />
-      <div className="divider" />
-      <Rubros />
-      <div className="divider" />
-      <HowItWorks />
-      <div className="divider" />
-      <Benefits />
-      <div className="divider" />
-      <Simulator />
-      <div className="divider" />
-      <Testimonials />
-      <div className="divider" />
-      <Faq />
-      <Cta />
-      <Footer />
-    </MotionConfig>
+    <LanguageProvider>
+      <MotionConfig reducedMotion="user">
+        <Background />
+        <CursorGlow />
+        <Nav />
+        <span id="top" />
+        <Hero />
+        <BrandStrip />
+        <Metrics />
+        <div className="divider" style={{ marginTop: 'clamp(70px,10vw,120px)' }} />
+        <WhiteLabelExplain />
+        <div className="divider" />
+        <Rubros />
+        <div className="divider" />
+        <HowItWorks />
+        <div className="divider" />
+        <Benefits />
+        <div className="divider" />
+        <Simulator />
+        <div className="divider" />
+        <Testimonials />
+        <div className="divider" />
+        <Faq />
+        <Cta />
+        <Footer />
+      </MotionConfig>
+    </LanguageProvider>
   );
 }

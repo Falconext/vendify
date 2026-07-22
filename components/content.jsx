@@ -1,3 +1,5 @@
+'use client';
+
 // Iconos (stroke) y datos de contenido de la landing.
 
 const PATHS = {
@@ -113,14 +115,15 @@ const PATHS = {
   ),
 };
 
-// Rubros: el sistema se adapta a cada negocio. `ready:true` usa una imagen real;
-// los demás muestran un placeholder hasta que se agregue la imagen en /public/rubros/.
+// Industries the platform adapts to. `ready:true` uses a real screenshot;
+// the rest show a placeholder until an image is added under /public/rubros/.
+// Display names are localized in i18n (t.rubros.names[key]).
 export const RUBROS = [
-  { key: 'ropa', name: 'Ropa', icon: 'shirt', img: '/rubros/ropa.png', ready: false },
-  { key: 'ferreteria', name: 'Ferretería', icon: 'wrench', img: '/hero-pos.png', ready: true },
-  { key: 'minimarket', name: 'Minimarket', icon: 'store', img: '/rubros/minimarket.png', ready: false },
-  { key: 'restaurante', name: 'Restaurante', icon: 'utensils', img: '/rubros/restaurante.png', ready: false },
-  { key: 'farmacia', name: 'Farmacia', icon: 'pill', img: '/rubros/farmacia.png', ready: false },
+  { key: 'retail', icon: 'shirt', img: '/rubros/retail.png', ready: false },
+  { key: 'trades', icon: 'wrench', img: '/hero-pos.png', ready: true },
+  { key: 'grocery', icon: 'store', img: '/rubros/grocery.png', ready: false },
+  { key: 'restaurant', icon: 'utensils', img: '/rubros/restaurant.png', ready: false },
+  { key: 'healthcare', icon: 'pill', img: '/rubros/healthcare.png', ready: false },
 ];
 
 export function Icon({ name, size = 22 }) {
@@ -132,11 +135,11 @@ export function Icon({ name, size = 22 }) {
 }
 
 export const BRANDS = [
-  { name: 'TiendaMía', domain: 'app.tiendamia.pe', letter: 'T', c1: '#4F46E5', c2: '#312E81' },
-  { name: 'BodegaPro', domain: 'app.bodegapro.pe', letter: 'B', c1: '#0EA5E9', c2: '#0C4A6E' },
-  { name: 'NovaVentas', domain: 'app.novaventas.pe', letter: 'N', c1: '#DB2777', c2: '#831843' },
-  { name: 'ManglarPOS', domain: 'app.manglar.pe', letter: 'M', c1: '#059669', c2: '#064E3B' },
-  { name: 'Tú S.A.C.', domain: 'app.tu-marca.pe', letter: '★', c1: '#F59E0B', c2: '#78350F' },
+  { name: 'SummitPay', domain: 'app.summitpay.com', letter: 'S', c1: '#4F46E5', c2: '#312E81' },
+  { name: 'NorthStar Billing', domain: 'billing.northstar.io', letter: 'N', c1: '#0EA5E9', c2: '#0C4A6E' },
+  { name: 'BrightLedger', domain: 'app.brightledger.com', letter: 'B', c1: '#DB2777', c2: '#831843' },
+  { name: 'Cobalt Invoicing', domain: 'app.cobalt.co', letter: 'C', c1: '#059669', c2: '#064E3B' },
+  { name: 'Your Brand', domain: 'app.yourbrand.com', letter: '★', c1: '#F59E0B', c2: '#78350F' },
 ];
 
 // Planes: costo "partner" (mayorista) que te cuesta la plataforma, y un precio de
@@ -146,94 +149,32 @@ export const BRANDS = [
 // plan, menos te cuesta cada uno. `tiers` = [{ min: nº clientes desde, cost: S/ }].
 // `market` = precio de referencia al que otras empresas revenden el plan (para dar
 // idea de cómo cobrarlo). `price` = precio de venta por defecto del simulador.
+// Plan pricing (USD). Names/descriptions are localized in i18n (t.sim.plans[key]).
+// `tiers` = partner cost with volume discounts; `market` = reference resale price.
 export const PLANS = [
   {
-    key: 'emprendedor', name: 'Emprendedor', desc: 'Tienda online + boletas', price: 39, market: 39, defaultClients: 35,
+    key: 'starter', price: 39, market: 39, defaultClients: 35,
     tiers: [{ min: 1, cost: 15 }, { min: 6, cost: 14 }, { min: 16, cost: 13 }, { min: 31, cost: 12 }],
   },
   {
-    key: 'negocio', name: 'Negocio', desc: 'Facturas + multi-sede', price: 69, market: 69, defaultClients: 34,
+    key: 'business', price: 69, market: 69, defaultClients: 34,
     tiers: [{ min: 1, cost: 30 }, { min: 6, cost: 29 }, { min: 16, cost: 28 }, { min: 31, cost: 27 }],
   },
   {
-    key: 'corporativo', name: 'Corporativo', desc: 'Reportes + API + prioridad', price: 99, market: 99, defaultClients: 31,
+    key: 'enterprise', price: 99, market: 99, defaultClients: 31,
     tiers: [{ min: 1, cost: 45 }, { min: 6, cost: 44 }, { min: 16, cost: 43 }, { min: 31, cost: 42 }],
   },
 ];
 
+// Numeric targets; labels are localized in i18n (t.metrics[key]).
 export const METRICS = [
-  { to: 30, suffix: '%', label: 'Ganancia recurrente' },
-  { to: 24, suffix: 'h', label: 'Activación' },
-  { to: 0, prefix: 'S/', label: 'Inversión inicial' },
-  { to: 100, suffix: '%', label: 'Tu marca' },
+  { key: 'margin', to: 30, suffix: '%' },
+  { key: 'golive', to: 24, suffix: 'h' },
+  { key: 'upfront', to: 0, prefix: '$' },
+  { key: 'brand', to: 100, suffix: '%' },
 ];
 
-export const FEATURES = [
-  { icon: 'checkSquare', title: 'Tu logo y tus colores', desc: 'La plataforma completa adopta tu identidad visual.' },
-  { icon: 'globe', title: 'Tu propio dominio', desc: 'tu-marca.pe para ti y para cada uno de tus clientes.' },
-  { icon: 'monitor', title: 'Panel de reseller', desc: 'Gestiona todos tus clientes, planes y ganancias desde un solo lugar.' },
-];
-
-export const STEPS = [
-  { icon: 'userPlus', title: 'Postula como partner', desc: 'Aplica en minutos. Revisamos tu perfil y activamos tu cuenta de reseller.' },
-  { icon: 'sparkle', title: 'Configura tu marca', desc: 'Sube tu logo, elige tus colores y tu dominio. Tu plataforma queda lista.' },
-  { icon: 'cart', title: 'Lleva tus clientes', desc: 'Ofrece la plataforma a tu cartera. Los activas con un par de clics.' },
-  { icon: 'pos', title: 'Cobra cada mes', desc: 'Recibes tu ganancia recurrente por cada cliente activo, mes tras mes.' },
-];
-
-export const BENEFITS = [
-  { icon: 'dollar', title: 'Ganancia recurrente', desc: 'Te quedas con tu margen cada mes mientras tu cliente siga activo. Ingreso que se acumula.' },
-  { icon: 'panel', title: 'Panel de reseller', desc: 'Administra clientes, planes, precios y ganancias desde un tablero pensado para ti.' },
-  { icon: 'layers', title: 'Precios mayoristas', desc: 'Compras al costo de partner y defines tu propio margen de reventa. Tú fijas el precio.' },
-  { icon: 'checkCircle', title: 'Sin inversión inicial', desc: 'Cero mensualidad para empezar. Solo ganas cuando tus clientes ganan.' },
-  { icon: 'bell', title: 'Soporte y capacitación', desc: 'Te formamos para vender y te damos soporte dedicado. Nunca estás solo.' },
-  { icon: 'doc', title: 'Facturación SUNAT lista', desc: 'Boleta y factura electrónica homologadas incluidas. Tus clientes cumplen desde el día uno.' },
-];
-
-export const TESTIMONIALS = [
-  {
-    initials: 'MR',
-    name: 'Miguel Rojas',
-    role: 'Distribuidor · Arequipa',
-    quote: 'Tenía la cartera de bodegas pero no la tecnología. Con la marca blanca de Vendify vendo mi propio sistema y ya tengo 40 clientes pagando todos los meses.',
-  },
-  {
-    initials: 'JC',
-    name: 'Jimena Castro',
-    role: 'Agencia digital · Lima',
-    quote: 'Mi agencia ahora ofrece facturación electrónica con nuestra marca. Es el ingreso recurrente que nos faltaba y no tuvimos que programar nada.',
-  },
-  {
-    initials: 'RV',
-    name: 'Renzo Vargas',
-    role: 'Reseller · Trujillo',
-    quote: 'Activar un cliente toma minutos y el soporte responde rápido. Empecé sin invertir un sol y hoy es mi principal fuente de ingresos.',
-  },
-];
-
-export const FAQS = [
-  {
-    q: '¿Qué necesito para ser partner?',
-    a: 'Principalmente tener clientes o cartera a quién ofrecer la plataforma: emprendedores, agencias, contadores, distribuidores. No necesitas conocimientos técnicos; la parte tecnológica la ponemos nosotros.',
-  },
-  {
-    q: '¿Cuánto cuesta empezar?',
-    a: 'Cero inversión inicial. Te unes al programa sin mensualidad y accedes a precios mayoristas. Solo ganas cuando tus clientes se activan.',
-  },
-  {
-    q: '¿Cómo y cuándo cobro mis ganancias?',
-    a: 'Te quedas con tu margen (tu precio − el costo partner) por cada cliente activo, mes a mes, mientras siga usando la plataforma. Ves todo en tu panel de reseller y liquidamos de forma periódica.',
-  },
-  {
-    q: '¿Mis clientes verán el nombre "Vendify"?',
-    a: 'No. Todo se muestra con tu marca: tu logo, tus colores y tu dominio. Vendify opera de forma invisible detrás de tu marca.',
-  },
-  {
-    q: '¿Yo fijo el precio de venta?',
-    a: 'Sí. Compras a precio de partner y defines tu propio margen. Tú decides cuánto cobrar a cada cliente.',
-  },
-  {
-    q: '¿Qué incluye la plataforma para mi cliente?',
-    a: 'Tienda online, gestión de inventario y ventas, y facturación electrónica SUNAT (boleta y factura) homologada. Todo listo para operar desde el primer día.',
-  },
-];
+// Icon keys only; titles/descriptions are localized in i18n.
+export const FEATURE_ICONS = ['checkSquare', 'globe', 'monitor'];
+export const STEP_ICONS = ['userPlus', 'sparkle', 'cart', 'pos'];
+export const BENEFIT_ICONS = ['dollar', 'panel', 'layers', 'checkCircle', 'bell', 'doc'];

@@ -1,7 +1,10 @@
 node_modules
+.next
+out
 dist
 .DS_Store
 *.log
-.vite
 .vercel
 .env*
+next-env.d.ts
+.claude

@@ -2,23 +2,17 @@
   "name": "vendify",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
-  "description": "Landing de reclutamiento de resellers de Vendify (marca blanca). React + Vite + Framer Motion.",
+  "description": "Vendify Partners — bilingual white-label invoicing reseller landing. Next.js + Framer Motion.",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
   },
   "dependencies": {
     "framer-motion": "^12.23.24",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.10"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "next": "^15.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   }
 }
