@@ -426,25 +426,29 @@ const es = {
 
 const DICTS = { en, es };
 
-const LangContext = createContext({ lang: 'en', t: en, setLang: () => {} });
+// Spanish is the default language; English stays available via the toggle.
+const DEFAULT_LANG = 'es';
 
-function initialLang() {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'en' || stored === 'es') return stored;
-  } catch (e) { /* ignore */ }
-  return 'en';
-}
+const LangContext = createContext({ lang: DEFAULT_LANG, t: es, setLang: () => {} });
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(initialLang);
+  // Server-safe default; the saved preference is restored after mount so the
+  // first (server) render and hydration match — no localStorage read up front.
+  const [lang, setLang] = useState(DEFAULT_LANG);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === 'en' || stored === 'es') setLang(stored);
+    } catch (e) { /* ignore */ }
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang);
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
   }, [lang]);
 
-  const value = useMemo(() => ({ lang, setLang, t: DICTS[lang] || en }), [lang]);
+  const value = useMemo(() => ({ lang, setLang, t: DICTS[lang] || es }), [lang]);
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
 }
 

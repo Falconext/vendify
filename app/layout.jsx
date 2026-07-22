@@ -24,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: 'Vendify Partners — White-label invoicing you resell as your own',
+  title: 'Vendify Partners — Facturación de marca blanca para revender como tuya',
   description:
-    "Resell Vendify's online invoicing and billing platform under your own brand and earn a recurring margin on every business you activate.",
+    'Revende la plataforma de facturación de Vendify con tu propia marca y gana un margen recurrente por cada negocio que activas.',
   icons: { icon: '/svg/vendify.svg' },
 };
 
@@ -34,13 +34,13 @@ export const viewport = {
   themeColor: '#0A0A12',
 };
 
-// Applies saved theme + language before paint, to avoid a flash.
-const noFlash = `(function(){try{var q=new URLSearchParams(window.location.search).get('theme');var t=(q==='light'||q==='dark')?q:localStorage.getItem('vendify-theme');if(!t)t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}try{var l=localStorage.getItem('vendify-lang');document.documentElement.setAttribute('lang',(l==='en'||l==='es')?l:'en');}catch(e){}})();`;
+// Applies saved theme + language before paint, to avoid a flash. Default language: Spanish.
+const noFlash = `(function(){try{var q=new URLSearchParams(window.location.search).get('theme');var t=(q==='light'||q==='dark')?q:localStorage.getItem('vendify-theme');if(!t)t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}try{var l=localStorage.getItem('vendify-lang');document.documentElement.setAttribute('lang',(l==='en'||l==='es')?l:'es');}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="en"
+      lang="es"
       data-theme="dark"
       className={`${inter.variable} ${sora.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
