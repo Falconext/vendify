@@ -134,12 +134,16 @@ export function Icon({ name, size = 22 }) {
   );
 }
 
+// Marcas blancas del programa. "Los Andes POS" es un reseller real del sistema
+// falconext-resellers (colores tomados de su configuración white-label); el resto
+// son placeholders peruanos hasta sumar más clientes en producción.
 export const BRANDS = [
-  { name: 'SummitPay', domain: 'app.summitpay.com', letter: 'S', c1: '#4F46E5', c2: '#312E81' },
-  { name: 'NorthStar Billing', domain: 'billing.northstar.io', letter: 'N', c1: '#0EA5E9', c2: '#0C4A6E' },
-  { name: 'BrightLedger', domain: 'app.brightledger.com', letter: 'B', c1: '#DB2777', c2: '#831843' },
-  { name: 'Cobalt Invoicing', domain: 'app.cobalt.co', letter: 'C', c1: '#059669', c2: '#064E3B' },
-  { name: 'Your Brand', domain: 'app.yourbrand.com', letter: '★', c1: '#F59E0B', c2: '#78350F' },
+  { name: 'Los Andes POS', domain: 'losandespos.pe', letter: 'L', c1: '#0EA5E9', c2: '#0369A1' },
+  { name: 'ContaSur POS', domain: 'app.contasur.pe', letter: 'C', c1: '#4F46E5', c2: '#312E81' },
+  { name: 'Factura Ya', domain: 'app.facturaya.pe', letter: 'F', c1: '#DB2777', c2: '#831843' },
+  { name: 'Nube Fiscal', domain: 'app.nubefiscal.pe', letter: 'N', c1: '#059669', c2: '#064E3B' },
+  { name: 'Andes Billing', domain: 'app.andesbilling.pe', letter: 'A', c1: '#7C3AED', c2: '#4C1D95' },
+  { name: 'Tu Marca', domain: 'app.tumarca.pe', letter: '★', c1: '#F59E0B', c2: '#78350F' },
 ];
 
 // Planes: costo "partner" (mayorista) que te cuesta la plataforma, y un precio de

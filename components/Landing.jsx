@@ -18,6 +18,10 @@ import { useLang, LanguageProvider } from './i18n.jsx';
 
 const LOGO = '/svg/vendify.svg';
 
+// Backend de falconext-resellers (producción). Configurable en build con
+// NEXT_PUBLIC_API_URL; por defecto apunta a la API de Falconext en producción.
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.falconext.pe/api';
+
 /* ============ ATMOSPHERIC BACKGROUND ============ */
 function Background() {
   const reduce = useReducedMotion();
@@ -217,18 +221,70 @@ function Hero() {
 }
 
 /* ============ PARTNER LOGO MARQUEE ============ */
+// Normaliza cualquier marca (estática o de la API) a la forma que usa el chip.
+const brandLetter = (name) => (String(name || '?').trim().charAt(0) || '★').toUpperCase();
+const normalizeStatic = (b) => ({ ...b, logo: null, letter: b.letter || brandLetter(b.name) });
+
+// Convierte la respuesta de GET /branding/showcase al modelo del chip.
+function mapShowcase(list) {
+  return list.map((b) => ({
+    name: b.name,
+    domain: b.domain || '',
+    logo: b.logo || null,
+    letter: brandLetter(b.name),
+    c1: b.primaryColor || '#4F46E5',
+    c2: b.secondaryColor || '#312E81',
+  }));
+}
+
+// Combina resellers reales (primero) con placeholders para mantener el marquee
+// lleno, sin repetir marcas por nombre. Mínimo 5 chips para que el loop se vea bien.
+function fillBrands(real, MIN = 5) {
+  const seen = new Set(real.map((b) => b.name.toLowerCase()));
+  const out = [...real];
+  for (const b of BRANDS.map(normalizeStatic)) {
+    if (out.length >= MIN) break;
+    if (seen.has(b.name.toLowerCase())) continue;
+    out.push(b);
+    seen.add(b.name.toLowerCase());
+  }
+  return out;
+}
+
 function BrandStrip() {
   const { t } = useLang();
   const reduce = useReducedMotion();
-  const row = [...BRANDS, ...BRANDS];
+  // Arranca con placeholders (render de servidor / SSG y fallback si la API falla);
+  // tras montar, intenta traer los resellers white-label reales de producción.
+  const [brands, setBrands] = useState(() => BRANDS.map(normalizeStatic));
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`${API_URL}/branding/showcase`, { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!alive || !json) return;
+        const data = Array.isArray(json) ? json : json.data;
+        if (!Array.isArray(data) || data.length === 0) return; // sin reales → placeholders
+        setBrands(fillBrands(mapShowcase(data)));
+      })
+      .catch(() => { /* red/CORS caído → se quedan los placeholders */ });
+    return () => { alive = false; };
+  }, []);
+
+  const row = [...brands, ...brands];
   return (
     <section className="brandstrip wrap" aria-label={t.brands.title}>
       <p className="brandstrip-title">{t.brands.title}</p>
       <div className="marquee" data-reduce={reduce ? 'true' : 'false'}>
         <div className="marquee-track">
           {row.map((b, i) => (
-            <div className="brand-chip" key={`${b.name}-${i}`} aria-hidden={i >= BRANDS.length}>
-              <span className="brand-badge" style={{ background: `linear-gradient(135deg, ${b.c1}, ${b.c2})` }}>{b.letter}</span>
+            <div className="brand-chip" key={`${b.name}-${i}`} aria-hidden={i >= brands.length}>
+              <span className="brand-badge" style={{ background: `linear-gradient(135deg, ${b.c1}, ${b.c2})` }}>
+                {b.logo
+                  ? <img className="brand-badge-img" src={b.logo} alt="" loading="lazy" />
+                  : b.letter}
+              </span>
               <span className="brand-meta">
                 <span className="brand-name">{b.name}</span>
                 <span className="brand-domain">{b.domain}</span>
