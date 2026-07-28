@@ -427,7 +427,30 @@ const es = {
 const DICTS = { en, es };
 
 // Spanish is the default language; English stays available via the toggle.
+// The site targets the Peruvian (Spanish-speaking) market, so anything that
+// isn't clearly English resolves to Spanish.
 const DEFAULT_LANG = 'es';
+
+// Resolve the initial language from the visitor's browser/region when they
+// haven't chosen one yet. `navigator.language` reflects the user's locale and
+// country (e.g. 'es-PE', 'es-MX', 'en-US'): Spanish locales → 'es', everything
+// else → 'en'. Runs client-side only (this is a static export, so there is no
+// server-side geo detection available).
+function detectLang() {
+  try {
+    const langs =
+      (navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language]) || [];
+    for (const l of langs) {
+      if (!l) continue;
+      const base = l.toLowerCase().slice(0, 2);
+      if (base === 'es') return 'es';
+      if (base === 'en') return 'en';
+    }
+  } catch (e) { /* ignore */ }
+  return DEFAULT_LANG;
+}
 
 const LangContext = createContext({ lang: DEFAULT_LANG, t: es, setLang: () => {} });
 
@@ -437,10 +460,11 @@ export function LanguageProvider({ children }) {
   const [lang, setLang] = useState(DEFAULT_LANG);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === 'en' || stored === 'es') setLang(stored);
-    } catch (e) { /* ignore */ }
+    // Honor an explicit prior choice; otherwise detect from the browser locale.
+    let stored = null;
+    try { stored = localStorage.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    if (stored === 'en' || stored === 'es') setLang(stored);
+    else setLang(detectLang());
   }, []);
 
   useEffect(() => {

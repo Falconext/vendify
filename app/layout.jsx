@@ -35,7 +35,8 @@ export const viewport = {
 };
 
 // Applies saved theme + language before paint, to avoid a flash. Default language: Spanish.
-const noFlash = `(function(){try{var q=new URLSearchParams(window.location.search).get('theme');var t=(q==='light'||q==='dark')?q:localStorage.getItem('vendify-theme');if(!t)t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}try{var l=localStorage.getItem('vendify-lang');document.documentElement.setAttribute('lang',(l==='en'||l==='es')?l:'es');}catch(e){}})();`;
+// Language resolves to: saved choice → browser locale (es-* → es, en-* → en) → Spanish.
+const noFlash = `(function(){try{var q=new URLSearchParams(window.location.search).get('theme');var t=(q==='light'||q==='dark')?q:localStorage.getItem('vendify-theme');if(!t)t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}try{var l=localStorage.getItem('vendify-lang');if(l!=='en'&&l!=='es'){var nav=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language])||[];l='es';for(var i=0;i<nav.length;i++){var b=(nav[i]||'').toLowerCase().slice(0,2);if(b==='es'){l='es';break;}if(b==='en'){l='en';break;}}}document.documentElement.setAttribute('lang',l);}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (
