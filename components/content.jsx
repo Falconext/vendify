@@ -113,6 +113,21 @@ const PATHS = {
       <path d="M8.5 8.5l7 7" />
     </>
   ),
+  wallet: (
+    <>
+      <rect x="3" y="6" width="18" height="13" rx="2.6" />
+      <path d="M3 10.5h18" strokeLinecap="round" />
+      <circle cx="16.8" cy="14.5" r="1.4" fill="currentColor" stroke="none" />
+    </>
+  ),
+  palette: (
+    <>
+      <path d="M12 3a9 9 0 100 18c1.1 0 1.9-.9 1.9-2 0-.5-.2-.9-.5-1.2-.3-.3-.4-.7-.4-1 0-1 .8-1.8 1.8-1.8H16a5 5 0 005-5c0-3.9-4-7-9-7z" strokeLinejoin="round" />
+      <circle cx="7.6" cy="12.2" r="1.05" fill="currentColor" stroke="none" />
+      <circle cx="10.4" cy="8.2" r="1.05" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="8.6" r="1.05" fill="currentColor" stroke="none" />
+    </>
+  ),
 };
 
 // Industries the platform adapts to. `ready:true` uses a real screenshot;
@@ -121,7 +136,7 @@ const PATHS = {
 export const RUBROS = [
   { key: 'retail', icon: 'shirt', img: '/rubros/retail.png', ready: false },
   { key: 'trades', icon: 'wrench', img: '/hero-pos.png', ready: true },
-  { key: 'grocery', icon: 'store', img: '/rubros/grocery.png', ready: false },
+  { key: 'grocery', icon: 'store', img: '/rubros/grocery.png', ready: true },
   { key: 'restaurant', icon: 'utensils', img: '/rubros/restaurant.png', ready: false },
   { key: 'healthcare', icon: 'pill', img: '/rubros/healthcare.png', ready: false },
 ];
@@ -176,6 +191,19 @@ export const METRICS = [
   { key: 'golive', to: 24, suffix: 'h' },
   { key: 'upfront', to: 0, prefix: '$' },
   { key: 'brand', to: 100, suffix: '%' },
+];
+
+// Panel del distribuidor (reseller). Capturas REALES del panel white-label
+// "Los Andes POS" del sistema falconext-resellers, en /public/panel/. El orden y
+// las claves coinciden con la navegación real del panel (ResellerLayout).
+// Textos (label/title/desc) se localizan en i18n (t.panel.sections[key]).
+export const PANEL_SECTIONS = [
+  { key: 'dashboard', icon: 'panel', img: '/panel/dashboard.png' },
+  { key: 'clientes', icon: 'userPlus', img: '/panel/clientes.png' },
+  { key: 'ganancias', icon: 'dollar', img: '/panel/ganancias.png' },
+  { key: 'recargas', icon: 'wallet', img: '/panel/recargas.png' },
+  { key: 'estado', icon: 'doc', img: '/panel/estado-cuenta.png' },
+  { key: 'marca', icon: 'palette', img: '/panel/marca.png' },
 ];
 
 // Icon keys only; titles/descriptions are localized in i18n.
