@@ -11,11 +11,12 @@ const STORAGE_KEY = 'vendify-lang';
 
 // ---- English (default) -----------------------------------------------------
 const en = {
-  meta: { locale: 'en-US', cur: '$', perMonth: '/mo', perYear: '/yr' },
+  meta: { locale: 'en-US', cur: 'S/ ', perMonth: '/mo', perYear: '/yr' },
   lang: { label: 'Language', en: 'EN', es: 'ES', switchTo: 'Cambiar a Español' },
 
   nav: {
     whitelabel: 'White-label',
+    panel: 'The panel',
     how: 'How it works',
     earnings: 'Earnings',
     faq: 'FAQ',
@@ -37,12 +38,12 @@ const en = {
   },
 
   showcase: {
-    tag: 'What your client sees',
-    url: 'app.northstar-billing.com',
-    imgAlt: 'Admin billing dashboard carrying the reseller’s own brand',
-    capPre: 'Same Vendify engine,',
-    capStrong: '100% your brand.',
-    capPost: 'Your client sees their brand, never ours.',
+    tag: 'Your distributor panel',
+    url: 'app.yourbrand.com/reseller',
+    imgAlt: 'Vendify distributor panel carrying the reseller’s own brand',
+    capPre: 'The exact panel you’ll use,',
+    capStrong: 'under your brand.',
+    capPost: 'Manage clients, earnings and payouts from one place.',
   },
 
   brands: { title: 'Powering white-label billing for teams like' },
@@ -60,7 +61,7 @@ const en = {
     h2b: 'Vendify, invisible.',
     p1: 'White-label means you sell our platform under your own identity. Your logo, your colors, your domain and your own dashboard to manage every client. We never show up.',
     p2pre: 'White-label costs ',
-    p2fee: '$49 / month',
+    p2fee: 'from S/ 50 / month',
     p2mid: '. Prefer to skip it? You can also resell ',
     p2strong: 'with no white-label, at no cost',
     p2end: ', under the Vendify brand.',
@@ -73,6 +74,45 @@ const en = {
     layerTopText: 'Your brand · Your domain · Your clients',
     layerBottomKicker: 'LAYER 2 — OURS (INVISIBLE)',
     layerBottomText: 'Vendify engine · Compliant e-invoicing · Payments · Servers · Updates',
+  },
+
+  panel: {
+    eyebrow: 'Your distributor panel',
+    h2: 'The control room of your business',
+    p: 'Every client you activate, every dollar you make and your white-label brand — all from a panel built for you. This is exactly what you see as a Vendify distributor.',
+    url: 'app.yourbrand.com/reseller',
+    sections: {
+      dashboard: {
+        label: 'Dashboard',
+        title: 'Your business at a glance',
+        desc: 'Monthly margin, recurring revenue (MRR), active clients and balance — plus a simulator that projects how much you earn on each plan.',
+      },
+      clientes: {
+        label: 'My Clients',
+        title: 'Your whole book in one place',
+        desc: 'Register and manage the businesses under your distribution: plan, white-label brand, renewal dates, status and cost per client.',
+      },
+      ganancias: {
+        label: 'Earnings',
+        title: 'What you earn and what you project',
+        desc: 'Margin per client, revenue breakdown, top clients and next-month projection. Export whenever you need it.',
+      },
+      recargas: {
+        label: 'Top-ups',
+        title: 'Stay on top of your balance',
+        desc: 'Available balance, monthly usage and how long it lasts. Top up and renew your clients with zero friction.',
+      },
+      estado: {
+        label: 'Statement',
+        title: 'Every movement, crystal clear',
+        desc: 'Top-ups, activations and renewals with filters by period, type and status. Export to CSV for your bookkeeping.',
+      },
+      marca: {
+        label: 'My Brand',
+        title: 'Your white-label, your domain',
+        desc: 'Set your name, subdomain, logos and colors. Your clients sign in to a platform that is 100% yours.',
+      },
+    },
   },
 
   rubros: {
@@ -126,7 +166,7 @@ const en = {
     p3: '. Adjust it live:',
     modeLabel: 'Resale mode',
     modeOnA: 'With white-label',
-    modeOnB: 'your brand · +$49/mo',
+    modeOnB: 'your brand · from +S/ 50/mo',
     modeOffA: 'Without white-label',
     modeOffB: 'Vendify brand · free',
     plans: {
@@ -155,8 +195,8 @@ const en = {
     explain1mid: ' and resell it at the price ',
     explain1b: 'you decide',
     explain1end: '. Your margin is your price minus cost, per client, repeating every month. And the more clients you have, the less each plan costs you — your margin grows on its own.',
-    explain2pre: 'White-label (your logo, colors, domain) costs a flat ',
-    explain2fee: '$49/mo',
+    explain2pre: 'White-label (your logo, colors, domain) scales with your clients: ',
+    explain2fee: 'S/ 50/mo up to 20 clients, S/ 70/mo from 21 to 99, and S/ 100/mo from 100+',
     explain2end: '. If you prefer, you can also resell with no white-label at no cost — under the Vendify brand.',
     livePre: 'Right now: ',
     liveClients: (n) => `${n} clients`,
@@ -219,11 +259,12 @@ const en = {
 // ---- Spanish ---------------------------------------------------------------
 const es = {
   // USD amounts keep comma grouping ('en-US') for visual consistency across languages.
-  meta: { locale: 'en-US', cur: '$', perMonth: '/mes', perYear: '/año' },
+  meta: { locale: 'en-US', cur: 'S/ ', perMonth: '/mes', perYear: '/año' },
   lang: { label: 'Idioma', en: 'EN', es: 'ES', switchTo: 'Switch to English' },
 
   nav: {
     whitelabel: 'Marca blanca',
+    panel: 'El panel',
     how: 'Cómo funciona',
     earnings: 'Ganancias',
     faq: 'Preguntas',
@@ -245,12 +286,12 @@ const es = {
   },
 
   showcase: {
-    tag: 'Lo que ve tu cliente',
-    url: 'app.northstar-billing.com',
-    imgAlt: 'Panel de facturación con la marca propia del reseller',
-    capPre: 'Mismo motor Vendify,',
-    capStrong: 'marca 100% tuya.',
-    capPost: 'Tu cliente ve su marca, nunca la nuestra.',
+    tag: 'Tu panel de distribuidor',
+    url: 'app.tumarca.pe/reseller',
+    imgAlt: 'Panel de distribuidor Vendify con la marca propia del reseller',
+    capPre: 'El mismo panel que usarás,',
+    capStrong: 'con tu marca.',
+    capPost: 'Gestiona clientes, ganancias y pagos desde un solo lugar.',
   },
 
   brands: { title: 'Impulsando facturación de marca blanca para equipos como' },
@@ -268,7 +309,7 @@ const es = {
     h2b: 'Vendify, invisible.',
     p1: 'Marca blanca significa que vendes nuestra plataforma con tu propia identidad. Tu logo, tus colores, tu dominio y tu propio panel para administrar cada cliente. Nosotros nunca aparecemos.',
     p2pre: 'La marca blanca cuesta ',
-    p2fee: '$49 / mes',
+    p2fee: 'desde S/ 50 / mes',
     p2mid: '. ¿Prefieres no usarla? También puedes revender ',
     p2strong: 'sin marca blanca, sin costo',
     p2end: ', con la marca Vendify.',
@@ -281,6 +322,45 @@ const es = {
     layerTopText: 'Tu marca · Tu dominio · Tus clientes',
     layerBottomKicker: 'CAPA 2 — NUESTRA (INVISIBLE)',
     layerBottomText: 'Motor Vendify · Facturación electrónica · Pagos · Servidores · Actualizaciones',
+  },
+
+  panel: {
+    eyebrow: 'Tu panel de distribuidor',
+    h2: 'El centro de control de tu negocio',
+    p: 'Cada cliente que activas, cada sol que ganas y tu marca blanca — todo desde un panel hecho para ti. Esto es exactamente lo que ves como distribuidor Vendify.',
+    url: 'app.tumarca.pe/reseller',
+    sections: {
+      dashboard: {
+        label: 'Dashboard',
+        title: 'Tu negocio de un vistazo',
+        desc: 'Ganancia mensual, ingresos recurrentes (MRR), clientes activos y saldo — más un simulador que proyecta cuánto ganas en cada plan.',
+      },
+      clientes: {
+        label: 'Mis Clientes',
+        title: 'Toda tu cartera en un solo lugar',
+        desc: 'Registra y administra las empresas bajo tu distribución: plan, marca blanca, vencimientos, estado y costo por cliente.',
+      },
+      ganancias: {
+        label: 'Ganancias',
+        title: 'Cuánto ganas y cuánto proyectas',
+        desc: 'Margen por cliente, composición del ingreso, top clientes y proyección del próximo mes. Exporta cuando lo necesites.',
+      },
+      recargas: {
+        label: 'Recargas',
+        title: 'Controla tu saldo',
+        desc: 'Saldo disponible, consumo del mes y hasta cuándo te alcanza. Recarga y renueva a tus clientes sin fricción.',
+      },
+      estado: {
+        label: 'Estado de Cuenta',
+        title: 'Cada movimiento, claro',
+        desc: 'Recargas, activaciones y renovaciones con filtros por periodo, tipo y estado. Exporta a CSV para tu contabilidad.',
+      },
+      marca: {
+        label: 'Mi Marca',
+        title: 'Tu marca blanca, tu dominio',
+        desc: 'Configura nombre, subdominio, logos y colores. Tus clientes entran a una plataforma que es 100% tuya.',
+      },
+    },
   },
 
   rubros: {
@@ -334,7 +414,7 @@ const es = {
     p3: '. Ajústalo en vivo:',
     modeLabel: 'Modalidad de reventa',
     modeOnA: 'Con marca blanca',
-    modeOnB: 'tu marca · +$49/mes',
+    modeOnB: 'tu marca · desde +S/ 50/mes',
     modeOffA: 'Sin marca blanca',
     modeOffB: 'marca Vendify · gratis',
     plans: {
@@ -363,9 +443,9 @@ const es = {
     explain1mid: ' y lo revendes al precio que ',
     explain1b: 'tú decides',
     explain1end: '. Tu margen es tu precio menos el costo, por cada cliente, y se repite cada mes. Y mientras más clientes tengas, menos te cuesta cada plan — tu margen crece solo.',
-    explain2pre: 'La marca blanca (tu logo, colores, dominio) cuesta ',
-    explain2fee: '$49/mes',
-    explain2end: ' fijos. Si prefieres, también puedes revender sin marca blanca sin costo — con la marca Vendify.',
+    explain2pre: 'La marca blanca (tu logo, colores, dominio) cuesta según tus clientes: ',
+    explain2fee: 'S/ 50/mes hasta 20 clientes, S/ 70/mes de 21 a 99 y S/ 100/mes desde 100',
+    explain2end: '. Si prefieres, también puedes revender sin marca blanca sin costo — con la marca Vendify.',
     livePre: 'Ahora mismo: ',
     liveClients: (n) => `${n} clientes`,
     liveMid: (plans, wl) => ` en ${plans} planes ${wl ? 'con' : 'sin'} marca blanca → `,

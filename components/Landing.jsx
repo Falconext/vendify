@@ -11,7 +11,7 @@ import {
 } from 'framer-motion';
 import { Reveal, MaskLine, CountUp, Magnetic, useAnimatedNumber, EASE, stagger, fadeUp } from './motion.jsx';
 import {
-  Icon, RUBROS, PLANS, METRICS, BRANDS,
+  Icon, RUBROS, PANEL_SECTIONS, PLANS, METRICS, BRANDS,
   FEATURE_ICONS, STEP_ICONS, BENEFIT_ICONS,
 } from './content.jsx';
 import { useLang, LanguageProvider } from './i18n.jsx';
@@ -69,17 +69,28 @@ function CursorGlow() {
 
 /* ============ THEME TOGGLE ============ */
 function ThemeToggle() {
-  const [theme, setTheme] = useState(() =>
-    (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme')) || 'dark');
+  // Render inicial estable ('dark', igual que <html data-theme="dark"> en SSR) para
+  // que servidor y primer render de cliente coincidan (sin leer el DOM en el estado
+  // inicial → sin error de hidratación). El tema real ya lo aplicó el script noFlash
+  // sobre <html> antes de pintar; aquí lo sincronizamos tras montar.
+  const [theme, setTheme] = useState('dark');
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try { localStorage.setItem('vendify-theme', theme); } catch (e) { /* ignore */ }
-  }, [theme]);
+    const current = document.documentElement.getAttribute('data-theme');
+    if (current === 'light' || current === 'dark') setTheme(current);
+  }, []);
+  const toggle = () => {
+    setTheme((t) => {
+      const next = t === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('vendify-theme', next); } catch (e) { /* ignore */ }
+      return next;
+    });
+  };
   return (
     <button
       type="button"
       className="theme-toggle"
-      onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      onClick={toggle}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
     >
@@ -127,6 +138,7 @@ function Nav() {
 
   const links = [
     [t.nav.whitelabel, '#white-label'],
+    [t.nav.panel, '#panel'],
     [t.nav.how, '#how'],
     [t.nav.earnings, '#earnings'],
     [t.nav.faq, '#faq'],
@@ -171,7 +183,7 @@ function WhiteLabelCard() {
             <span className="dot g" />
             <div className="url">{t.showcase.url}</div>
           </div>
-          <img src="/hero-pos.png" alt={t.showcase.imgAlt} loading="eager" />
+          <img src="/panel/dashboard.png" alt={t.showcase.imgAlt} loading="eager" />
         </div>
       </div>
       <p className="wl-caption">
@@ -306,7 +318,7 @@ function Metrics() {
       <motion.div className="metrics-grid" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }}>
         {METRICS.map((m) => (
           <motion.div className="metric" key={m.key} variants={fadeUp}>
-            <span className="n"><CountUp to={m.to} prefix={m.prefix || ''} suffix={m.suffix || ''} locale={locale} /></span>
+            <span className="n"><CountUp to={m.to} prefix={m.prefix === '$' ? t.meta.cur : (m.prefix || '')} suffix={m.suffix || ''} locale={locale} /></span>
             <span className="l">{t.metrics[m.key]}</span>
           </motion.div>
         ))}
@@ -352,6 +364,70 @@ function WhiteLabelExplain() {
               <div className="layer-k">{t.wl.layerBottomKicker}</div>
               <div className="layer-t muted">{t.wl.layerBottomText}</div>
             </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ============ DISTRIBUTOR PANEL SHOWCASE (real screenshots) ============ */
+// Galería con pestañas de las 6 secciones del Panel Distribuidor. Las imágenes
+// son capturas REALES del panel white-label del sistema falconext-resellers.
+function PanelShowcase() {
+  const { t } = useLang();
+  const [active, setActive] = useState(0);
+  const p = PANEL_SECTIONS[active];
+  const sec = t.panel.sections[p.key];
+  return (
+    <section className="band" id="panel">
+      <div className="wrap">
+        <Reveal className="sec-head">
+          <span className="eyebrow">{t.panel.eyebrow}</span>
+          <h2>{t.panel.h2}</h2>
+          <p>{t.panel.p}</p>
+        </Reveal>
+
+        <Reveal className="rubros">
+          <div className="rubro-tabs" role="tablist" aria-label={t.panel.eyebrow}>
+            {PANEL_SECTIONS.map((ps, i) => (
+              <button
+                key={ps.key}
+                type="button"
+                role="tab"
+                aria-selected={i === active}
+                className={`rubro-tab${i === active ? ' on' : ''}`}
+                onClick={() => setActive(i)}
+              >
+                <Icon name={ps.icon} size={18} /> {t.panel.sections[ps.key].label}
+              </button>
+            ))}
+          </div>
+
+          <div className="panel-stage">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={p.key}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.35, ease: EASE }}
+              >
+                <div className="browser">
+                  <div className="browser-bar">
+                    <span className="dot r" />
+                    <span className="dot y" />
+                    <span className="dot g" />
+                    <div className="url">{t.panel.url} · {sec.label}</div>
+                  </div>
+                  <img src={p.img} alt={sec.title} loading="lazy" />
+                </div>
+                <div className="panel-copy">
+                  <h3>{sec.title}</h3>
+                  <p>{sec.desc}</p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </Reveal>
       </div>
@@ -594,7 +670,13 @@ function PlanRow({ plan, row, onChange, t, money }) {
   );
 }
 
-const WHITE_LABEL_FEE = 49; // USD/month for using white-label
+// Tarifa mensual de marca blanca, escalonada por total de clientes del reseller:
+// hasta 20 clientes → 50, de 21 a 99 → 70, y desde 100 clientes → 100.
+function whiteLabelFee(clients) {
+  if (clients >= 100) return 100;
+  if (clients > 20) return 70;
+  return 50;
+}
 
 function Simulator() {
   const { t } = useLang();
@@ -607,9 +689,9 @@ function Simulator() {
   const update = (i) => (patch) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   const gross = PLANS.reduce((sum, p, i) => sum + Math.max(0, rows[i].price - costFor(p, rows[i].clients)) * rows[i].clients, 0);
-  const fee = whiteLabel ? WHITE_LABEL_FEE : 0;
-  const net = gross - fee;
   const totalClients = rows.reduce((acc, r) => acc + r.clients, 0);
+  const fee = whiteLabel ? whiteLabelFee(totalClients) : 0;
+  const net = gross - fee;
   const nAnim = useAnimatedNumber(net);
   const yAnim = useAnimatedNumber(net * 12);
 
@@ -644,7 +726,7 @@ function Simulator() {
               <div className="sim-money">{money(nAnim)}<small>{t.meta.perMonth}</small></div>
               <div className="sim-year">{s.yearPre}<b>{money(yAnim)}</b>{s.yearPost}</div>
               {whiteLabel && (
-                <div className="sim-breakdown">{s.breakdown(money(gross), money(WHITE_LABEL_FEE))}</div>
+                <div className="sim-breakdown">{s.breakdown(money(gross), money(fee))}</div>
               )}
             </div>
             <div className="sim-explain">
@@ -841,6 +923,8 @@ export default function Landing() {
         <Metrics />
         <div className="divider" style={{ marginTop: 'clamp(70px,10vw,120px)' }} />
         <WhiteLabelExplain />
+        <div className="divider" />
+        <PanelShowcase />
         <div className="divider" />
         <Rubros />
         <div className="divider" />
