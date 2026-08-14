@@ -685,12 +685,11 @@ function Simulator() {
   const money = (n) => `${t.meta.cur}${fmt(n)}`;
 
   const [rows, setRows] = useState(PLANS.map((p) => ({ price: p.price, clients: p.defaultClients })));
-  const [whiteLabel, setWhiteLabel] = useState(true);
   const update = (i) => (patch) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   const gross = PLANS.reduce((sum, p, i) => sum + Math.max(0, rows[i].price - costFor(p, rows[i].clients)) * rows[i].clients, 0);
   const totalClients = rows.reduce((acc, r) => acc + r.clients, 0);
-  const fee = whiteLabel ? whiteLabelFee(totalClients) : 0;
+  const fee = whiteLabelFee(totalClients);
   const net = gross - fee;
   const nAnim = useAnimatedNumber(net);
   const yAnim = useAnimatedNumber(net * 12);
@@ -705,15 +704,6 @@ function Simulator() {
         </Reveal>
 
         <Reveal className="sim">
-          <div className="mode-toggle" role="group" aria-label={s.modeLabel}>
-            <button type="button" className={whiteLabel ? 'on' : ''} aria-pressed={whiteLabel} onClick={() => setWhiteLabel(true)}>
-              {s.modeOnA} <small>{s.modeOnB}</small>
-            </button>
-            <button type="button" className={!whiteLabel ? 'on' : ''} aria-pressed={!whiteLabel} onClick={() => setWhiteLabel(false)}>
-              {s.modeOffA} <small>{s.modeOffB}</small>
-            </button>
-          </div>
-
           <motion.div className="sim-plans" variants={stagger(0.1)} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }}>
             {PLANS.map((p, i) => (
               <PlanRow key={p.key} plan={p} row={rows[i]} onChange={update(i)} t={t} money={money} />
@@ -725,15 +715,13 @@ function Simulator() {
               <div className="cap">{s.totalCap}</div>
               <div className="sim-money">{money(nAnim)}<small>{t.meta.perMonth}</small></div>
               <div className="sim-year">{s.yearPre}<b>{money(yAnim)}</b>{s.yearPost}</div>
-              {whiteLabel && (
-                <div className="sim-breakdown">{s.breakdown(money(gross), money(fee))}</div>
-              )}
+              <div className="sim-breakdown">{s.breakdown(money(gross), money(fee))}</div>
             </div>
             <div className="sim-explain">
               <p>{s.explain1pre}<b>{s.explain1a}</b>{s.explain1mid}<b>{s.explain1b}</b>{s.explain1end}</p>
               <p>{s.explain2pre}<b>{s.explain2fee}</b>{s.explain2end}</p>
               <p className="sim-live">
-                {s.livePre}<b>{s.liveClients(totalClients)}</b>{s.liveMid(PLANS.length, whiteLabel)}<b>{money(net)}{t.meta.perMonth}</b>
+                {s.livePre}<b>{s.liveClients(totalClients)}</b>{s.liveMid(PLANS.length, true)}<b>{money(net)}{t.meta.perMonth}</b>
               </p>
             </div>
           </div>
